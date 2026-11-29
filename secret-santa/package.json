@@ -1,0 +1,11 @@
+{
+  "name": "secret-santa",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b2a24">
+  <title>Secret Santa &amp; Wishlists</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='19' r='11' fill='%23c8102e'/%3E%3Crect x='12' y='4' width='8' height='6' rx='1' fill='%23f2c14e'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div id="lights" aria-hidden="true"></div>
+
+  <main>
+    <header class="masthead">
+      <h1>Secret Santa</h1>
+      <p id="countdown"></p>
+      <ul id="metaTags" class="meta" hidden></ul>
+    </header>
+
+    <p id="offline" class="alert" role="status" hidden></p>
+
+    <section id="loadingView" class="card center"><p>Checking Santa's list…</p></section>
+
+    <!-- Set up -->
+    <section id="setupView" hidden>
+      <form id="setupForm" class="card" novalidate>
+        <h2>Set up your exchange</h2>
+        <p class="hint">Do this once. Everyone who opens this site will then see the same group.</p>
+
+        <div id="importBox" class="note" hidden>
+          <label class="check"><input type="checkbox" id="keepImport" checked>
+            <span>Keep the draw, wishlists and PINs from your old group link</span></label>
+        </div>
+
+        <div class="two">
+          <label>Budget (optional)<input name="budget" maxlength="24" placeholder="e.g. $30" autocomplete="off"></label>
+          <label>Exchange date (optional)<input name="date" maxlength="28" placeholder="e.g. Dec 25" autocomplete="off"></label>
+        </div>
+
+        <fieldset>
+          <legend>Nine participants <span id="filled" class="count">0 of 9</span></legend>
+          <div class="names"></div>
+          <button type="button" class="link" id="sampleBtn">Fill sample names</button>
+        </fieldset>
+
+        <label>Organiser password
+          <input type="password" name="password" minlength="6" maxlength="100" autocomplete="new-password" placeholder="At least 6 characters">
+        </label>
+        <p class="hint">You need it to edit names, redraw or reset a forgotten PIN. Keep it somewhere safe.</p>
+
+        <p class="error" role="alert" hidden></p>
+        <button class="btn red wide" type="submit">Draw names</button>
+      </form>
+    </section>
+
+    <!-- Everyone -->
+    <section id="groupView" hidden>
+      <div class="toolbar">
+        <p>Tap your name to open your present and write your wishlist.</p>
+        <button type="button" class="btn gold" id="shareBtn">Copy site link</button>
+      </div>
+      <ul id="people" class="people"></ul>
+      <button type="button" class="link light" id="organizerBtn">Organiser tools</button>
+
+      <div id="organizerPanel" class="card" hidden>
+        <h2>Organiser tools</h2>
+        <form id="organizerLogin" novalidate>
+          <label>Organiser password<input type="password" name="password" autocomplete="current-password"></label>
+          <p class="error" role="alert" hidden></p>
+          <button class="btn green wide" type="submit">Open organiser tools</button>
+        </form>
+
+        <div id="organizerTools" hidden>
+          <form id="editForm" novalidate>
+            <div class="two">
+              <label>Budget<input name="budget" maxlength="24" autocomplete="off"></label>
+              <label>Exchange date<input name="date" maxlength="28" autocomplete="off"></label>
+            </div>
+            <fieldset><legend>Names</legend><div class="names"></div></fieldset>
+            <p class="hint">Saving keeps the current draw. Renaming a person keeps their wishlist and PIN.</p>
+            <p class="error" role="alert" hidden></p>
+            <button class="btn green wide" type="submit">Save details</button>
+          </form>
+
+          <form id="resetPinForm">
+            <label>Reset a forgotten PIN<select name="index"></select></label>
+            <button class="btn plain wide" type="submit">Reset PIN</button>
+          </form>
+
+          <div class="danger">
+            <button type="button" class="btn plain wide" id="redrawBtn" data-confirm="Tap again to redraw all matches">Redraw names</button>
+            <button type="button" class="btn plain wide" id="deleteBtn" data-confirm="Tap again to erase everything">Erase exchange and start over</button>
+          </div>
+        </div>
+        <button type="button" class="link" id="closeOrganizer">Close</button>
+      </div>
+    </section>
+
+    <!-- One person -->
+    <section id="personView" hidden>
+      <div class="toolbar">
+        <button type="button" class="link light" id="backBtn">Back to everyone</button>
+        <button type="button" class="link light" id="lockBtn" hidden>Lock my page</button>
+      </div>
+      <h2 id="personName" class="person-name"></h2>
+
+      <form id="setPinForm" class="card" hidden novalidate>
+        <h3>Protect your match</h3>
+        <p class="hint">Set a 4-digit PIN so nobody else can open your name. Without one, anyone with the site link can.</p>
+        <label>New PIN<input class="pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+        <p class="error" role="alert" hidden></p>
+        <button class="btn red wide" type="submit">Set PIN and continue</button>
+        <button class="btn plain wide" type="button" id="skipPinBtn">Continue without a PIN</button>
+      </form>
+
+      <form id="unlockForm" class="card" hidden novalidate>
+        <h3>This page has a PIN</h3>
+        <label>Your PIN<input class="pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+        <p class="error" role="alert" hidden></p>
+        <button class="btn red wide" type="submit">Unlock</button>
+        <p class="hint">Forgot it? Ask your organiser to reset it.</p>
+      </form>
+
+      <div id="unlocked" hidden>
+        <button type="button" id="present" class="present">
+          <span class="lid" aria-hidden="true"><span class="bow"></span></span>
+          <span class="box" aria-hidden="true"></span>
+          <span class="present-label">Tap to unwrap your match</span>
+        </button>
+
+        <div id="matchCard" class="card tag" hidden>
+          <p class="hint">You are Secret Santa for</p>
+          <p id="matchName" class="match-name"></p>
+          <h3 id="matchHeading"></h3>
+          <ul id="matchWishes" class="wishes"></ul>
+          <button type="button" class="link" id="hideMatch">Wrap it up again</button>
+        </div>
+
+        <div class="card">
+          <h3>My wishlist</h3>
+          <form id="wishForm" novalidate>
+            <label>Gift idea<input name="t" maxlength="90" autocomplete="off" placeholder="e.g. Wool socks"></label>
+            <div class="two">
+              <label>Price (optional)<input name="pr" maxlength="24" autocomplete="off"></label>
+              <label>Note (optional)<input name="nt" maxlength="120" autocomplete="off" placeholder="Size, colour"></label>
+            </div>
+            <label>Link (optional)<input name="u" maxlength="600" inputmode="url" autocomplete="off"></label>
+            <p class="error" role="alert" hidden></p>
+            <button class="btn red wide" type="submit">Add to wishlist</button>
+          </form>
+          <ul id="myWishes" class="wishes"></ul>
+        </div>
+
+        <details class="card">
+          <summary>PIN settings</summary>
+          <form id="pinForm" novalidate>
+            <label>New 4-digit PIN<input class="pin" name="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label>
+            <p class="error" role="alert" hidden></p>
+            <button class="btn green wide" type="submit">Save PIN</button>
+            <button class="btn plain wide" type="button" id="removePinBtn">Remove PIN</button>
+          </form>
+        </details>
+      </div>
+    </section>
+
+    <footer>
+      <p>Changes appear for everyone within a few seconds.</p>
+      <button type="button" class="link light" id="snowBtn"></button>
+    </footer>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
