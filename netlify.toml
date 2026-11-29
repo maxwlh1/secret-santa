@@ -1,0 +1,7 @@
+# The site lives in the secret-santa/ subfolder. Setting the base directory makes
+# Netlify build from there and read secret-santa/netlify.toml, which holds the
+# rest of the settings: publish "public", functions "netlify/functions",
+# NODE_VERSION 22 and the security headers. There is no build command: the
+# static files are served as-is and the function is bundled after `npm install`.
+[build]
+  base = "secret-santa"
